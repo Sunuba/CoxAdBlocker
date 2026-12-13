@@ -174,6 +174,7 @@ To update from an earlier version, replace the old folder with the new one and c
 | `docs/` | README images |
 | `PRIVACY.md` | Privacy policy |
 | `docs/store-listing.md` | Chrome Web Store listing text |
+| `docs/store/` | Chrome Web Store screenshots and promo images |
 
 ## Rebuilding the bundled lists
 
