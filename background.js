@@ -151,7 +151,8 @@ chrome.webRequest.onErrorOccurred.addListener(async d => {
   const tab = d.tabId;
   tabCounts[tab] = (tabCounts[tab] || 0) + 1;
   total++;
-  chrome.action.setBadgeBackgroundColor({ tabId: tab, color: '#047857' });
+  // the tab may already be gone (closed, or a prerender tab): ignore "No tab with id" errors
+  chrome.action.setBadgeBackgroundColor({ tabId: tab, color: '#047857' }).catch(() => {});
   chrome.action.setBadgeText({ tabId: tab, text: badge(tabCounts[tab]) }).catch(() => {});
   clearTimeout(flushTimer);
   flushTimer = setTimeout(flush, 1500);
