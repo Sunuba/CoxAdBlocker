@@ -167,6 +167,7 @@ To update from an earlier version, replace the old folder with the new one and c
 | `tools/convert_list.py` | Converts a downloaded list into the bundled rule files |
 | `docs/` | README images |
 | `PRIVACY.md` | Privacy policy |
+| `docs/store-listing.md` | Chrome Web Store listing text |
 
 ## Rebuilding the bundled lists
 
