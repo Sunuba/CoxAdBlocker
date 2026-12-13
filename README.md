@@ -1,31 +1,137 @@
 # CoxAdBlocker
 
-A Manifest V3 Chrome extension that blocks ads, trackers and distractions.
+A Manifest V3 Chrome extension that blocks ads, trackers and web distractions. It bundles EasyList, EasyPrivacy and uBlock Origin's cookie and annoyance lists, adds its own YouTube ad handling, and refreshes its lists automatically.
 
-- Ads and trackers: EasyList + EasyPrivacy + a custom domain list
-- YouTube ad blocking, with rules refreshed from uBlock Origin's lists
-- Cookie consent pop-ups, newsletter / "don't leave" pop-ups, autoplay videos
-- Automatic filter-list updates, block counter, per-site pause, custom filters
+![CoxAdBlocker settings page](docs/settings.png)
 
-## Install (developer mode)
+*The settings page (sample numbers shown in the screenshot).*
 
-1. Open `chrome://extensions` and turn on **Developer mode**.
-2. Click **Load unpacked** and choose this folder.
+## Features
 
-The block counter uses `onRuleMatchedDebug`, which Chrome only provides to unpacked extensions.
-
-## Layout
-
-| File | Purpose |
+| Area | What it does |
 |---|---|
-| `manifest.json` | Extension manifest |
-| `background.js`, `filters.js`, `yt-filters.js` | Service worker, list parser, YouTube rule extraction |
-| `rules.json`, `easylist_*.json`, `easyprivacy.json`, `cookies.json`, `annoy.json` | Bundled network rulesets |
-| `generic.css`, `cookies.css`, `annoy.css`, `*-domains.json` | Bundled element-hiding rules |
-| `yt-main.js`, `yt-bridge.js` | YouTube ad handling |
-| `distract-main.js`, `bridge.js` | Cookie / pop-up / autoplay handling |
-| `popup.*`, `options.*`, `ui.css`, `common.js` | UI |
+| **Ads and trackers** | Blocks network requests using EasyList, EasyPrivacy and a hand-written list of about 580 ad and tracker domains. Hides ad containers left behind on the page. |
+| **YouTube** | Strips ad data from YouTube's player and feed responses, skips any ad that still starts (mute, fast-forward, press Skip), hides ad boxes and removes the "ad blockers are not allowed" wall. Field names and selectors are refreshed from uBlock Origin's lists. |
+| **Cookie pop-ups** | Hides cookie banners (uBlock Origin cookie list), clicks "Reject" on common consent tools (OneTrust, Cookiebot, Didomi and others) and restores page scrolling. |
+| **Newsletter and "don't leave" pop-ups** | Hides large take-over dialogs that ask you to subscribe, sign up or "wait before you go", with their dimmed backdrop. Ignores exit-intent triggers (the pointer leaving through the top of the window). Dialogs you open yourself and login dialogs are left alone. |
+| **Autoplay** | Videos wait until you click on the page. Camera and call previews are not affected. |
+| **Block counter** | The toolbar icon shows how many requests were blocked on the current page; the popup and settings page show the lifetime total. |
+| **Per-site pause** | Switch blocking off for a site from the popup or the settings page. |
+| **Custom filters** | Add your own rules in Adblock syntax or plain domains. |
+| **Automatic updates** | Lists are re-downloaded in the background (6 hours, 12 hours, 24 hours or 3 days) or on demand. |
+
+## Install
+
+The extension is installed unpacked (it is not on the Chrome Web Store):
+
+1. Download or clone this repository.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and choose the repository folder (the one containing `manifest.json`).
+4. To update later, replace the folder and click the reload button on the extension's card.
+
+> The block counter relies on `declarativeNetRequest.onRuleMatchedDebug`, which Chrome only provides to unpacked extensions. Everything else works the same when packaged.
+
+## Using it
+
+**Toolbar popup**
+- Big number: requests blocked on this page. Below it: total blocked.
+- Top switch: turn CoxAdBlocker on or off everywhere.
+- Site switch: turn it off for the current site (the tab reloads).
+- *Update lists* downloads the lists now; *Settings* opens the settings page.
+
+**Settings page** (popup → Settings, or `chrome://extensions` → Details → Extension options)
+
+| Section | Options |
+|---|---|
+| Overview | Total blocked, number of filter rules loaded, number of allowed sites |
+| General | Master switch, YouTube ad blocking switch, reset the counter |
+| Distractions | Cookie pop-ups, newsletter and "don't leave" pop-ups, autoplay (reload open pages after changing) |
+| Filter lists | Automatic updates on/off, update interval, update now, list versions and last update time |
+| Allowed sites | Add or remove sites where blocking is paused |
+| Custom filters | One rule per line, see below |
+
+**Custom filters** accept:
+
+```
+! comment
+ads.example.com                 plain domain (blocked with all subdomains)
+||tracker.example.net^          Adblock syntax
+@@||ok.example.com^             exception (allow)
+example.com##.promo-box         hide an element on one site
+```
+
+## How it works
+
+**Network blocking.** Chrome's `declarativeNetRequest` API blocks requests before they are made, so the extension never reads page traffic. The bundled lists were converted to Chrome rules and ship as static rulesets:
+
+| Ruleset | Source | Rules |
+|---|---|---|
+| `ads` | Hand-written domain list | about 580 |
+| `easylist_core`, `easylist_more` | EasyList | about 55,000 |
+| `easyprivacy` | EasyPrivacy | about 57,000 |
+| `cookies` | uBlock Origin "Cookie Notices" | about 50 |
+| `annoy` | uBlock Origin "Other Annoyances" | about 140 |
+
+Chrome guarantees 30,000 static rules per extension. `ads`, `easylist_core`, `cookies` and `annoy` stay inside that. `easylist_more` and `easyprivacy` go beyond it and are enabled best effort at runtime from the shared pool; if Chrome refuses one, the rest keep working.
+
+**Element hiding.** The service worker injects CSS (`generic.css`, `cookies.css`, `annoy.css` and per-domain selectors) as a user-origin stylesheet when a page commits. Each selector is its own rule so one invalid selector cannot break the others.
+
+**Automatic updates.** Chrome cannot change static rule files at runtime, so an update is applied as a *delta*: only the rules and selectors that are **not** already in the bundled copy are stored, as dynamic rules (network) and in extension storage (hiding), per category so the switches still work. Rules that a list later removes stay in the bundled copy until the extension itself is rebuilt. Updates need network access to `easylist.to` and `raw.githubusercontent.com`.
+
+**YouTube.** `yt-main.js` runs in the page's own JS world at document start. It cleans `ytInitialPlayerResponse`, `ytInitialData`, `JSON.parse` results and `fetch` responses; skips ads that still play; hides ad elements; and removes the ad-blocker wall. `yt-filters.js` reads YouTube-specific `json-prune` and `set` rules and CSS selectors out of uBlock Origin's lists and hands them to the page script as data. Only data is downloaded, never code.
+
+**Distractions.** `distract-main.js` (page world) handles autoplay, exit-intent events, cookie-banner rejection and the pop-up heuristic. `bridge.js` (isolated world) passes your settings to it as attributes on `<html>`.
+
+## Permissions
+
+| Permission | Why |
+|---|---|
+| `declarativeNetRequest`, `declarativeNetRequestFeedback` | Block requests; count blocked requests (unpacked only) |
+| `storage` | Settings, counters, downloaded rule deltas |
+| `scripting`, `webNavigation` | Inject element-hiding CSS when pages load |
+| `tabs` | Show the current site in the popup, reload after toggling |
+| `alarms` | Schedule list updates |
+| Host access (`<all_urls>`) | Element hiding and the page scripts run on every site; list downloads |
+
+## Privacy
+
+CoxAdBlocker has no server and sends no analytics. The only network requests it makes itself are the list downloads from `easylist.to` and `raw.githubusercontent.com`. Settings, counters and your custom filters stay in Chrome's local extension storage.
 
 ## Limitations
 
-YouTube changes often; ad handling there may need updates. Rules beyond Chrome's guaranteed static-rule quota are enabled best effort.
+- **YouTube changes often.** Ad handling there is best effort and may need updates when YouTube changes how it delivers ads. Some ads built directly into the video stream cannot be removed. Blocking ads on YouTube is against YouTube's terms of service.
+- **Autoplay blocking** counts a page as "clicked" after any click or key press on it, so a video that starts after your first click is allowed. In some automated browsers every page counts as already clicked and nothing is blocked.
+- **Pop-up detection is heuristic.** It looks at large fixed or absolute elements whose text mentions subscribing, newsletters and similar. It can miss unusual pop-ups or hide a rare legitimate one; use per-site pause if a page misbehaves.
+- **Cookie rejection** covers the common consent tools only. Other banners are hidden by the lists but not "rejected".
+- Pages that rely on blocked trackers can break; pause the site from the popup.
+- Only Chrome (and Chromium-based browsers with Manifest V3 support) is supported.
+
+## Repository layout
+
+| Path | Purpose |
+|---|---|
+| `manifest.json` | Extension manifest |
+| `background.js` | Service worker: rulesets, updates, counter, CSS injection |
+| `filters.js`, `yt-filters.js` | List parser (Adblock syntax → Chrome rules) and YouTube rule extraction |
+| `yt-main.js`, `yt-bridge.js` | YouTube ad handling (page world / isolated world) |
+| `distract-main.js`, `bridge.js` | Cookie, pop-up and autoplay handling |
+| `popup.*`, `options.*`, `ui.css`, `common.js` | User interface |
+| `rules.json`, `easylist_core.json`, `easylist_more.json`, `easyprivacy.json`, `cookies.json`, `annoy.json` | Bundled network rulesets |
+| `generic.css`, `cookies.css`, `annoy.css`, `cosmetic-domains.json`, `cookies-domains.json`, `annoy-domains.json` | Bundled element-hiding rules |
+| `yt-rules.json`, `meta.json` | Bundled YouTube rule snapshot; counter metadata |
+| `icons/` | Extension icons |
+| `tools/convert_list.py` | Converts a downloaded list into the bundled rule files |
+| `docs/` | README images |
+
+## Rebuilding the bundled lists
+
+```bash
+curl -O https://easylist.to/easylist/easylist.txt
+python3 tools/convert_list.py 29000 easylist.txt el   # el_a.json (first 29,000 rules), el_b.json (rest), el_generic.css, el_cosmetic.json
+```
+
+Copy the outputs over the matching bundled files (for example `el_a.json` → `easylist_core.json`, `el_b.json` → `easylist_more.json`), update `meta.json` with the number of leading allow rules in each ruleset, and reload the extension. `filters.js` implements the same conversion at runtime for the automatic updates.
+
+## Credits
+
+Filter lists are the work of their maintainers: [EasyList and EasyPrivacy](https://easylist.to/) and [uBlock Origin's uAssets](https://github.com/uBlockOrigin/uAssets). Each list is distributed under its own license; see their sites.
