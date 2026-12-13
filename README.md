@@ -124,6 +124,31 @@ CoxAdBlocker has no server and sends no analytics. The only network requests it 
 - Pages that rely on blocked trackers can break; pause the site from the popup.
 - Only Chrome (and Chromium-based browsers with Manifest V3 support) is supported.
 
+## Release notes
+
+### 0.8.0
+
+**New**
+- **Block element:** pick any element on a page with the mouse, preview it, then block it. Saved rules appear in Settings → Custom filters, where you can edit or delete them.
+- **Cookie pop-ups:** hides cookie banners, clicks "Reject" on common consent tools and restores scrolling.
+- **Newsletter and "don't leave" pop-ups:** hides sign-up and discount take-overs and exit-intent pop-ups.
+- **Autoplay blocking:** videos wait until you click on the page.
+- **Settings page:** new Distractions section with a switch for each of the above.
+
+**Also included**
+- Ad and tracker blocking with EasyList, EasyPrivacy and a built-in domain list
+- YouTube ad handling, with rules refreshed from uBlock Origin's lists
+- Automatic filter-list updates (6 hours, 12 hours, 24 hours or 3 days)
+- Block counter, per-site pause and custom filters
+
+**Known limitations**
+- Installed unpacked only; the block counter needs an unpacked extension.
+- YouTube changes often, so ad blocking there is best effort and may need updates.
+- Autoplay blocking, pop-up detection and the element picker were not fully tested in a real Chrome browser before this release. Please report anything that misbehaves.
+- See [Limitations](#limitations) for details.
+
+To update from an earlier version, replace the old folder with the new one and click reload on the extension's card in `chrome://extensions`.
+
 ## Repository layout
 
 | Path | Purpose |
