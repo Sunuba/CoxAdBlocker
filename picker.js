@@ -10,6 +10,7 @@
   shadow.innerHTML = `
   <style>
     *{box-sizing:border-box;font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    .shield{position:fixed;inset:0;pointer-events:auto;cursor:crosshair;background:transparent}
     .box{position:fixed;pointer-events:none;border:2px solid #10b981;background:rgba(16,185,129,.18);border-radius:3px;display:none}
     .box.sel{border-color:#e11d48;background:rgba(225,29,72,.15)}
     .tag{position:absolute;left:-2px;top:-22px;background:#047857;color:#fff;padding:1px 6px;border-radius:3px;font-size:11px;white-space:nowrap}
@@ -25,6 +26,7 @@
     button.primary{background:linear-gradient(135deg,#10b981,#047857);color:#fff;border-color:transparent}
     .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#0f1f1a;color:#fff;padding:9px 16px;border-radius:10px;pointer-events:none}
   </style>
+  <div class="shield" id="shield"></div>
   <div class="box" id="hover"><span class="tag" id="tag"></span></div>
   <div class="box sel" id="chosen"></div>
   <div class="panel" id="panel">
@@ -79,7 +81,7 @@
     const r = el.getBoundingClientRect();
     Object.assign(box.style, { display: 'block', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
   };
-  const redraw = () => { raf = 0; place($('chosen'), mode === 'chosen' ? cur : null); if (mode === 'pick') place($('hover'), hovered); };
+  const redraw = () => { raf = 0; place($('chosen'), mode === 'chosen' ? cur : null); place($('hover'), hovered && hovered !== cur ? hovered : null); };
   const schedule = () => { if (!raf) raf = requestAnimationFrame(redraw); };
 
   function setPreview(on) {
@@ -105,7 +107,6 @@
   }
   function choose(el) {
     cur = el; mode = 'chosen';
-    $('hover').style.display = 'none';
     $('editor').hidden = false;
     $('hint').textContent = 'Check the highlighted element, press Preview, then Block.';
     $('sel').value = buildSelector(el);
@@ -117,40 +118,43 @@
     setPreview(false); mode = 'pick'; cur = null; stack = [];
     $('editor').hidden = true; $('preview').disabled = true; $('block').disabled = true;
     $('hint').textContent = 'Click the element you want to remove. Esc cancels.';
-    $('chosen').style.display = 'none'; schedule();
+    $('chosen').style.display = 'none'; hovered = null; schedule();
   }
 
-  // ---------- page events (capture, so the site cannot react to picking) ----------
-  const inUi = e => e.composedPath().includes(host);
-  const swallow = e => { if (inUi(e)) return; e.preventDefault(); e.stopImmediatePropagation(); };
-  const onMove = e => {
-    if (inUi(e) || mode !== 'pick') return;
-    hovered = safe(e.target) ? e.target : null;
+  // ---------- picking ----------
+  // A transparent shield covers the page, so mouse events never reach the site: links cannot open,
+  // and the site's own click handlers (even ones that stop propagation) cannot interfere.
+  const shield = $('shield');
+  const elementAt = (x, y) => {
+    for (const el of document.elementsFromPoint(x, y)) {
+      if (el === host || host.contains(el)) continue;
+      return safe(el) ? el : null;
+    }
+    return null;
+  };
+  shield.addEventListener('mousemove', e => {
+    hovered = elementAt(e.clientX, e.clientY);
     $('tag').textContent = hovered ? part(hovered) : '';
     schedule();
-  };
-  const onClick = e => {
-    if (inUi(e)) return;
-    swallow(e);
-    if (mode === 'pick' && safe(e.target)) { stack = []; choose(e.target); }
-  };
+  });
+  shield.addEventListener('click', e => {
+    e.preventDefault(); e.stopPropagation();
+    const el = elementAt(e.clientX, e.clientY);
+    if (el) { stack = []; choose(el); }
+  });
+  for (const t of ['contextmenu', 'dblclick', 'auxclick', 'mousedown']) {
+    shield.addEventListener(t, e => { e.preventDefault(); e.stopPropagation(); });
+  }
   const onKey = e => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); }
   };
-  const blockEvents = ['mousedown', 'mouseup', 'pointerdown', 'pointerup', 'auxclick', 'dblclick', 'contextmenu', 'touchstart', 'touchend'];
-  document.addEventListener('mousemove', onMove, true);
-  document.addEventListener('click', onClick, true);
-  document.addEventListener('keydown', onKey, true);
-  for (const t of blockEvents) document.addEventListener(t, swallow, true);
+  addEventListener('keydown', onKey, true);
   addEventListener('scroll', schedule, true);
   addEventListener('resize', schedule);
 
   function close() {
     setPreview(false);
-    document.removeEventListener('mousemove', onMove, true);
-    document.removeEventListener('click', onClick, true);
-    document.removeEventListener('keydown', onKey, true);
-    for (const t of blockEvents) document.removeEventListener(t, swallow, true);
+    removeEventListener('keydown', onKey, true);
     removeEventListener('scroll', schedule, true);
     removeEventListener('resize', schedule);
     host.remove();

@@ -25,7 +25,7 @@ A Manifest V3 Chrome extension that blocks ads, trackers and web distractions. I
 
 The extension is installed unpacked (it is not on the Chrome Web Store).
 
-**Quick way:** download [`releases/CoxAdBlocker-0.8.3.zip`](releases/CoxAdBlocker-0.8.3.zip), unzip it, then follow steps 2-3 below and choose the unzipped `CoxAdBlocker` folder.
+**Quick way:** download [`releases/CoxAdBlocker-0.8.4.zip`](releases/CoxAdBlocker-0.8.4.zip), unzip it, then follow steps 2-3 below and choose the unzipped `CoxAdBlocker` folder.
 
 **From source:**
 
@@ -58,7 +58,7 @@ The extension is installed unpacked (it is not on the Chrome Web Store).
 
 **Block element (picker)**
 1. Click **Block an element on this page** in the popup. The popup closes.
-2. Move the mouse over the page; the element under it is highlighted. Click the one to remove (the page's own click handlers are suppressed while picking).
+2. Move the mouse over the page; the element under it is highlighted. Click the one to remove. A transparent layer covers the page while you pick, so links do not open and the site's own click handlers cannot interfere. Click a different element to change the selection.
 3. A panel at the bottom shows the generated CSS selector and how many elements it matches. Use **Larger** (parent) and **Smaller** (back to the inner element) to adjust, or edit the selector by hand.
 4. Press **Preview** to hide the element temporarily (**Undo preview** restores it). **Block** only becomes available after a preview.
 5. **Block** saves the rule and hides the element now and on future visits. `Esc` or **Cancel** closes the picker without saving.
@@ -126,6 +126,10 @@ See the full [Privacy Policy](PRIVACY.md). In short: CoxAdBlocker has no server 
 - Only Chrome (and Chromium-based browsers with Manifest V3 support) is supported.
 
 ## Release notes
+
+### 0.8.4
+
+- **Element picker reworked.** It sometimes highlighted an element but would not select it, or opened the link under the pointer. The picker now covers the page with a transparent layer, so site click handlers and links never see your clicks. You can also click another element to change the selection. While picking, scrolling inside small scrollable boxes does not work (scrolling the page does), and content inside iframes cannot be picked.
 
 ### 0.8.3
 
