@@ -74,6 +74,7 @@ chrome.runtime.onMessage.addListener((msg, _s, reply) => {
     case 'set-enabled': return run(setEnabled(msg.value));
     case 'apply-custom': return run(applyCustom());
     case 'set-setting': return run(setSetting(msg.key, msg.value));
+    case 'block-element': return run(blockElement(msg.selector, _s.tab && _s.tab.url));
     case 'reschedule': return run(ensureAlarm(true).then(() => ({ ok: true })));
   }
 });
@@ -98,6 +99,21 @@ async function setEnabled(on) {
     updateFilters().catch(() => {});
   }
   return { ok: true };
+}
+
+// ---------- element picker: saves "site##selector" as a custom filter ----------
+async function blockElement(selector, tabUrl) {
+  if (typeof selector !== 'string' || !selector.trim() || selector.length > 400 ||
+      /[{}\n\r]|##|:-abp-|:has-text|:xpath|:matches-css|:style\(|:remove\(/.test(selector)) throw new Error('This selector cannot be saved');
+  if (!tabUrl || !/^https?:/.test(tabUrl)) throw new Error('Open a normal web page first');
+  const host = new URL(tabUrl).hostname.replace(/^www\./, '');
+  const { customFilters } = await chrome.storage.local.get({ customFilters: '' });
+  const line = host + '##' + selector.trim();
+  if (!customFilters.split('\n').some(l => l.trim() === line)) {
+    await chrome.storage.local.set({ customFilters: customFilters.replace(/\s*$/, '') + (customFilters.trim() ? '\n' : '') + line + '\n' });
+  }
+  await applyCustom();
+  return { ok: true, host };
 }
 
 // ---------- custom user filters ----------

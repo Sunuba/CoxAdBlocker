@@ -15,6 +15,7 @@ A Manifest V3 Chrome extension that blocks ads, trackers and web distractions. I
 | **Cookie pop-ups** | Hides cookie banners (uBlock Origin cookie list), clicks "Reject" on common consent tools (OneTrust, Cookiebot, Didomi and others) and restores page scrolling. |
 | **Newsletter and "don't leave" pop-ups** | Hides large take-over dialogs that ask you to subscribe, sign up or "wait before you go", with their dimmed backdrop. Ignores exit-intent triggers (the pointer leaving through the top of the window). Dialogs you open yourself and login dialogs are left alone. |
 | **Autoplay** | Videos wait until you click on the page. Camera and call previews are not affected. |
+| **Block element** | Pick any element on a page with the mouse, preview it, and block it for good. Saved as a custom filter you can edit or delete. |
 | **Block counter** | The toolbar icon shows how many requests were blocked on the current page; the popup and settings page show the lifetime total. |
 | **Per-site pause** | Switch blocking off for a site from the popup or the settings page. |
 | **Custom filters** | Add your own rules in Adblock syntax or plain domains. |
@@ -37,6 +38,7 @@ The extension is installed unpacked (it is not on the Chrome Web Store):
 - Big number: requests blocked on this page. Below it: total blocked.
 - Top switch: turn CoxAdBlocker on or off everywhere.
 - Site switch: turn it off for the current site (the tab reloads).
+- **Block an element on this page** starts the element picker (see below).
 - *Update lists* downloads the lists now; *Settings* opens the settings page.
 
 **Settings page** (popup → Settings, or `chrome://extensions` → Details → Extension options)
@@ -49,6 +51,15 @@ The extension is installed unpacked (it is not on the Chrome Web Store):
 | Filter lists | Automatic updates on/off, update interval, update now, list versions and last update time |
 | Allowed sites | Add or remove sites where blocking is paused |
 | Custom filters | One rule per line, see below |
+
+**Block element (picker)**
+1. Click **Block an element on this page** in the popup. The popup closes.
+2. Move the mouse over the page; the element under it is highlighted. Click the one to remove (the page's own click handlers are suppressed while picking).
+3. A panel at the bottom shows the generated CSS selector and how many elements it matches. Use **Larger** (parent) and **Smaller** (back to the inner element) to adjust, or edit the selector by hand.
+4. Press **Preview** to hide the element temporarily (**Undo preview** restores it). **Block** only becomes available after a preview.
+5. **Block** saves the rule and hides the element now and on future visits. `Esc` or **Cancel** closes the picker without saving.
+
+The rule is saved as `site.com##selector` in *Custom filters*, so it applies to the whole site (including subdomains) and can be edited or deleted there. Selectors prefer a stable id, then data attributes and non-generated class names, then a short parent path with `:nth-of-type`.
 
 **Custom filters** accept:
 
@@ -80,6 +91,8 @@ Chrome guarantees 30,000 static rules per extension. `ads`, `easylist_core`, `co
 
 **YouTube.** `yt-main.js` runs in the page's own JS world at document start. It cleans `ytInitialPlayerResponse`, `ytInitialData`, `JSON.parse` results and `fetch` responses; skips ads that still play; hides ad elements; and removes the ad-blocker wall. `yt-filters.js` reads YouTube-specific `json-prune` and `set` rules and CSS selectors out of uBlock Origin's lists and hands them to the page script as data. Only data is downloaded, never code.
 
+**Element picker.** `picker.js` is injected on demand from the popup (via `chrome.scripting.executeScript`). It draws its UI in a shadow DOM so page styles cannot affect it, and sends the chosen selector to the service worker, which appends `host##selector` to the custom filters and re-applies them.
+
 **Distractions.** `distract-main.js` (page world) handles autoplay, exit-intent events, cookie-banner rejection and the pop-up heuristic. `bridge.js` (isolated world) passes your settings to it as attributes on `<html>`.
 
 ## Permissions
@@ -88,7 +101,7 @@ Chrome guarantees 30,000 static rules per extension. `ads`, `easylist_core`, `co
 |---|---|
 | `declarativeNetRequest`, `declarativeNetRequestFeedback` | Block requests; count blocked requests (unpacked only) |
 | `storage` | Settings, counters, downloaded rule deltas |
-| `scripting`, `webNavigation` | Inject element-hiding CSS when pages load |
+| `scripting`, `webNavigation` | Inject element-hiding CSS when pages load; start the element picker |
 | `tabs` | Show the current site in the popup, reload after toggling |
 | `alarms` | Schedule list updates |
 | Host access (`<all_urls>`) | Element hiding and the page scripts run on every site; list downloads |
@@ -103,6 +116,7 @@ CoxAdBlocker has no server and sends no analytics. The only network requests it 
 - **Autoplay blocking** counts a page as "clicked" after any click or key press on it, so a video that starts after your first click is allowed. In some automated browsers every page counts as already clicked and nothing is blocked.
 - **Pop-up detection is heuristic.** It looks at large fixed or absolute elements whose text mentions subscribing, newsletters and similar. It can miss unusual pop-ups or hide a rare legitimate one; use per-site pause if a page misbehaves.
 - **Cookie rejection** covers the common consent tools only. Other banners are hidden by the lists but not "rejected".
+- **Element picker:** works on normal web pages only (not `chrome://` pages or the Chrome Web Store). Rules apply to the whole site, not one page. On sites with randomly generated class names a saved selector can stop matching after a site update; pick the element again.
 - Pages that rely on blocked trackers can break; pause the site from the popup.
 - Only Chrome (and Chromium-based browsers with Manifest V3 support) is supported.
 
@@ -115,6 +129,7 @@ CoxAdBlocker has no server and sends no analytics. The only network requests it 
 | `filters.js`, `yt-filters.js` | List parser (Adblock syntax → Chrome rules) and YouTube rule extraction |
 | `yt-main.js`, `yt-bridge.js` | YouTube ad handling (page world / isolated world) |
 | `distract-main.js`, `bridge.js` | Cookie, pop-up and autoplay handling |
+| `picker.js` | Element picker injected from the popup |
 | `popup.*`, `options.*`, `ui.css`, `common.js` | User interface |
 | `rules.json`, `easylist_core.json`, `easylist_more.json`, `easyprivacy.json`, `cookies.json`, `annoy.json` | Bundled network rulesets |
 | `generic.css`, `cookies.css`, `annoy.css`, `cosmetic-domains.json`, `cookies-domains.json`, `annoy-domains.json` | Bundled element-hiding rules |

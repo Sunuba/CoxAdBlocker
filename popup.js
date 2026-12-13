@@ -38,5 +38,12 @@ function render({ enabled, paused }) {
     await sendMsg({ type: 'update-filters' });
     $('update').disabled = false; refresh();
   };
+  $('pick').disabled = !host;
+  $('pick').onclick = async () => {
+    try {
+      await chrome.scripting.executeScript({ target: { tabId }, files: ['picker.js'] });
+      window.close();
+    } catch (e) { $('status').textContent = 'Cannot pick elements on this page.'; }
+  };
   $('options').onclick = () => chrome.runtime.openOptionsPage();
 })();
