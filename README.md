@@ -25,7 +25,7 @@ A Manifest V3 Chrome extension that blocks ads, trackers and web distractions. I
 
 The extension is installed unpacked (it is not on the Chrome Web Store).
 
-**Quick way:** download [`releases/CoxAdBlocker-0.8.1.zip`](releases/CoxAdBlocker-0.8.1.zip), unzip it, then follow steps 2-3 below and choose the unzipped `CoxAdBlocker` folder.
+**Quick way:** download [`releases/CoxAdBlocker-0.8.2.zip`](releases/CoxAdBlocker-0.8.2.zip), unzip it, then follow steps 2-3 below and choose the unzipped `CoxAdBlocker` folder.
 
 **From source:**
 
@@ -126,6 +126,10 @@ See the full [Privacy Policy](PRIVACY.md). In short: CoxAdBlocker has no server 
 - Only Chrome (and Chromium-based browsers with Manifest V3 support) is supported.
 
 ## Release notes
+
+### 0.8.2
+
+- Fixed an "Uncaught (in promise) Error: No tab with id" message in the service worker. It happened when a request was blocked for a tab that had already closed (or a prerender tab). The error was harmless, but is now handled.
 
 ### 0.8.1
 
