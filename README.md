@@ -112,7 +112,7 @@ Chrome guarantees 30,000 static rules per extension. `ads`, `easylist_core`, `co
 
 ## Privacy
 
-CoxAdBlocker has no server and sends no analytics. The only network requests it makes itself are the list downloads from `easylist.to` and `raw.githubusercontent.com`. Settings, counters and your custom filters stay in Chrome's local extension storage.
+See the full [Privacy Policy](PRIVACY.md). In short: CoxAdBlocker has no server and sends no analytics. The only network requests it makes itself are the list downloads from `easylist.to` and `raw.githubusercontent.com`. Settings, counters and your custom filters stay in Chrome's local extension storage.
 
 ## Limitations
 
@@ -166,6 +166,7 @@ To update from an earlier version, replace the old folder with the new one and c
 | `icons/` | Extension icons |
 | `tools/convert_list.py` | Converts a downloaded list into the bundled rule files |
 | `docs/` | README images |
+| `PRIVACY.md` | Privacy policy |
 
 ## Rebuilding the bundled lists
 
