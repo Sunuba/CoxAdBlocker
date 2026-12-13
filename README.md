@@ -25,7 +25,7 @@ A Manifest V3 Chrome extension that blocks ads, trackers and web distractions. I
 
 The extension is installed unpacked (it is not on the Chrome Web Store).
 
-**Quick way:** download [`releases/CoxAdBlocker-0.8.0.zip`](releases/CoxAdBlocker-0.8.0.zip), unzip it, then follow steps 2-3 below and choose the unzipped `CoxAdBlocker` folder.
+**Quick way:** download [`releases/CoxAdBlocker-0.8.1.zip`](releases/CoxAdBlocker-0.8.1.zip), unzip it, then follow steps 2-3 below and choose the unzipped `CoxAdBlocker` folder.
 
 **From source:**
 
@@ -34,7 +34,7 @@ The extension is installed unpacked (it is not on the Chrome Web Store).
 3. Click **Load unpacked** and choose the repository folder (the one containing `manifest.json`).
 4. To update later, replace the folder and click the reload button on the extension's card.
 
-> The block counter relies on `declarativeNetRequest.onRuleMatchedDebug`, which Chrome only provides to unpacked extensions. Everything else works the same when packaged.
+> The block counter counts requests that Chrome reports as blocked (`webRequest.onErrorOccurred` with `net::ERR_BLOCKED_BY_CLIENT`), so it works the same for unpacked and packaged installs. Requests blocked by another extension fail the same way and would be counted too.
 
 ## Using it
 
@@ -103,7 +103,8 @@ Chrome guarantees 30,000 static rules per extension. `ads`, `easylist_core`, `co
 
 | Permission | Why |
 |---|---|
-| `declarativeNetRequest`, `declarativeNetRequestFeedback` | Block requests; count blocked requests (unpacked only) |
+| `declarativeNetRequest` | Block requests to ad and tracker servers |
+| `webRequest` | Observe (never block or change) failed requests to count how many were blocked |
 | `storage` | Settings, counters, downloaded rule deltas |
 | `scripting`, `webNavigation` | Inject element-hiding CSS when pages load; start the element picker |
 | `tabs` | Show the current site in the popup, reload after toggling |
@@ -126,6 +127,11 @@ See the full [Privacy Policy](PRIVACY.md). In short: CoxAdBlocker has no server 
 
 ## Release notes
 
+### 0.8.1
+
+- **Block counter rebuilt** so it works in installed (Chrome Web Store) extensions, not only unpacked ones. It now counts requests Chrome reports as blocked, using the `webRequest` permission in observe-only mode. The `declarativeNetRequestFeedback` permission is no longer needed.
+- Removed the unused `meta.json` file.
+
 ### 0.8.0
 
 **New**
@@ -142,7 +148,7 @@ See the full [Privacy Policy](PRIVACY.md). In short: CoxAdBlocker has no server 
 - Block counter, per-site pause and custom filters
 
 **Known limitations**
-- Installed unpacked only; the block counter needs an unpacked extension.
+- Installed unpacked only (not on the Chrome Web Store yet).
 - YouTube changes often, so ad blocking there is best effort and may need updates.
 - Autoplay blocking, pop-up detection and the element picker were not fully tested in a real Chrome browser before this release. Please report anything that misbehaves.
 - See [Limitations](#limitations) for details.
@@ -162,7 +168,7 @@ To update from an earlier version, replace the old folder with the new one and c
 | `popup.*`, `options.*`, `ui.css`, `common.js` | User interface |
 | `rules.json`, `easylist_core.json`, `easylist_more.json`, `easyprivacy.json`, `cookies.json`, `annoy.json` | Bundled network rulesets |
 | `generic.css`, `cookies.css`, `annoy.css`, `cosmetic-domains.json`, `cookies-domains.json`, `annoy-domains.json` | Bundled element-hiding rules |
-| `yt-rules.json`, `meta.json` | Bundled YouTube rule snapshot; counter metadata |
+| `yt-rules.json` | Bundled YouTube rule snapshot |
 | `icons/` | Extension icons |
 | `tools/convert_list.py` | Converts a downloaded list into the bundled rule files |
 | `docs/` | README images |
@@ -176,7 +182,7 @@ curl -O https://easylist.to/easylist/easylist.txt
 python3 tools/convert_list.py 29000 easylist.txt el   # el_a.json (first 29,000 rules), el_b.json (rest), el_generic.css, el_cosmetic.json
 ```
 
-Copy the outputs over the matching bundled files (for example `el_a.json` → `easylist_core.json`, `el_b.json` → `easylist_more.json`), update `meta.json` with the number of leading allow rules in each ruleset, and reload the extension. `filters.js` implements the same conversion at runtime for the automatic updates.
+Copy the outputs over the matching bundled files (for example `el_a.json` → `easylist_core.json`, `el_b.json` → `easylist_more.json`), and reload the extension. `filters.js` implements the same conversion at runtime for the automatic updates.
 
 ## Credits
 

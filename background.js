@@ -132,40 +132,30 @@ async function applyCustom() {
     .slice(0, 5000).map((r, i) => ({ ...r, id: CUSTOM_ID_BASE + i }));
   const old = (await dnr.getDynamicRules()).filter(r => r.id >= CUSTOM_ID_BASE).map(r => r.id);
   await dnr.updateDynamicRules({ removeRuleIds: old, addRules: enabled ? rules : [] });
-  customAllow = new Set(rules.filter(r => r.action.type === 'allow').map(r => r.id));
   const dom = Object.fromEntries(Object.entries(p.dom).map(([k, v]) => [k, [...v]]));
   await chrome.storage.local.set({ customCosmetic: { generic: [...p.generic], dom } });
   return { ok: true, network: rules.length, hiding: p.generic.size + Object.keys(dom).length };
 }
 
 // ---------- block counter ----------
-// onRuleMatchedDebug is available to unpacked extensions; allow-rules (exceptions) are skipped.
-let meta, tabCounts, total = 0, ready, flushTimer;
+// Works in installed (Store) and unpacked extensions: requests blocked by declarativeNetRequest
+// fail with net::ERR_BLOCKED_BY_CLIENT, which webRequest.onErrorOccurred reports (observe-only, no blocking).
+let tabCounts, total = 0, ready, flushTimer;
 const loadState = () => (ready ||= (async () => {
-  meta = await (await fetch(chrome.runtime.getURL('meta.json'))).json();
   tabCounts = (await chrome.storage.session.get({ tabCounts: {} })).tabCounts;
   total = (await chrome.storage.local.get({ totalBlocked: 0 })).totalBlocked;
 })());
-let customAllow = new Set(); // ids of custom allow rules
-let dynAllow = new Set();     // ids of downloaded delta rules that are allow-rules
-chrome.declarativeNetRequest.onRuleMatchedDebug?.addListener(async info => {
+chrome.webRequest.onErrorOccurred.addListener(async d => {
+  if (d.error !== 'net::ERR_BLOCKED_BY_CLIENT' || d.tabId < 0) return;
   await loadState();
-  const { rulesetId: rs, ruleId: id } = info.rule;
-  let block;
-  if (rs === '_dynamic') {
-    if (id >= CUSTOM_ID_BASE) block = !customAllow.has(id);
-    else if (id >= 100000) block = false;            // per-site pause rule
-    else block = !dynAllow.has(id);
-  } else block = id > (meta[rs] || 0);
-  const tab = info.request.tabId;
-  if (!block || tab < 0) return;
+  const tab = d.tabId;
   tabCounts[tab] = (tabCounts[tab] || 0) + 1;
   total++;
   chrome.action.setBadgeBackgroundColor({ tabId: tab, color: '#047857' });
   chrome.action.setBadgeText({ tabId: tab, text: badge(tabCounts[tab]) }).catch(() => {});
   clearTimeout(flushTimer);
   flushTimer = setTimeout(flush, 1500);
-});
+}, { urls: ['<all_urls>'] });
 const badge = n => (n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1) + 'k' : String(n));
 async function flush() {
   await chrome.storage.session.set({ tabCounts });
@@ -187,12 +177,6 @@ async function resetStats() {
   await loadState(); total = 0; tabCounts = {}; await flush(); return { ok: true };
 }
 chrome.storage.local.get({ customCosmetic: null }); // warm
-(async () => { // remember which downloaded/custom dynamic rules are allow-rules
-  const rules = await chrome.declarativeNetRequest.getDynamicRules();
-  dynAllow = new Set(rules.filter(r => r.id <= DYNAMIC_LIST_MAX_ID && r.action.type === 'allow').map(r => r.id));
-  customAllow = new Set(rules.filter(r => r.id >= CUSTOM_ID_BASE && r.action.type === 'allow').map(r => r.id));
-})();
-
 // ---------- auto-update ----------
 // Chrome cannot modify static rule files at runtime, so the downloaded lists are applied as
 // a "delta": rules/selectors that are NOT already in the bundled copy go into dynamic rules
@@ -315,12 +299,10 @@ async function applyDynamic() {
   const dnr = chrome.declarativeNetRequest;
   const s = await chrome.storage.local.get({ ...SETTING_DEFAULTS, deltaRules: {} });
   const add = [];
-  dynAllow = new Set();
   for (const [cat, rules] of Object.entries(s.deltaRules)) {
     if (CATS[cat].setting && !s[CATS[cat].setting]) continue;
     rules.forEach((r, i) => {
       const id = DYN_BASE[cat] + i;
-      if (r.action.type === 'allow') dynAllow.add(id);
       add.push({ ...r, id });
     });
   }

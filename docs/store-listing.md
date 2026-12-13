@@ -35,6 +35,7 @@ YOU STAY IN CONTROL
 • One switch turns everything off; one switch pauses blocking on the current site.
 • Separate switches for cookie pop-ups, newsletter pop-ups, autoplay and YouTube.
 • Your own custom filters, in standard Adblock syntax or as plain domains.
+• A counter on the toolbar icon showing how many requests were blocked on the page.
 • A clean settings page with a light and dark theme.
 
 PRIVATE BY DESIGN
@@ -57,7 +58,7 @@ CoxAdBlocker has one purpose: to block ads, trackers and distracting pop-ups on 
 | Permission | Justification |
 |---|---|
 | `declarativeNetRequest` | Blocks requests to ad and tracker servers using the bundled and updated filter rules. |
-| `declarativeNetRequestFeedback` | Lets the extension see which of its own rules matched, so it can show how many requests were blocked. |
+| `webRequest` | Used in observe-only mode (no blocking) to detect which requests failed because they were blocked, so the extension can show how many were blocked. Request contents and addresses are not recorded or sent anywhere. |
 | `storage` | Saves the user's settings, paused sites, custom filters and counters locally in the browser. |
 | `scripting` | Injects the stylesheets that hide ads and pop-ups, and injects the element picker when the user clicks "Block an element". |
 | `webNavigation` | Detects when a page (or frame) starts loading so the hiding rules can be applied right away, and resets the per-page counter. |
@@ -85,7 +86,7 @@ The extension does **not** use remotely hosted code. All JavaScript ships inside
 
 ## Before you submit
 
-- **Block counter:** the counter uses `onRuleMatchedDebug`, which only works for unpacked extensions. In a Store install the counter and toolbar badge will stay empty, so don't advertise them in the listing until they are rebuilt on an API that works for installed extensions.
+- **Block counter:** since 0.8.1 the counter uses `webRequest.onErrorOccurred` instead of an unpacked-only API. Check on a packaged build that the badge and popup count still work before relying on them in screenshots.
 - **Review scope:** access to all websites and an ad-blocking extension that handles YouTube get closer review. Expect questions about the YouTube handling, and be ready to explain that it only removes ad data and hides ad elements.
 - **Testing:** the autoplay blocking, pop-up detection and element picker were not fully tested in a real Chrome browser. Test them before submitting.
 - **Packaging:** zip the extension folder (without `README.md`, `docs/` and `tools/`) and check that no `_metadata` folder is included.

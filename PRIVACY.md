@@ -43,7 +43,8 @@ These requests contain no personal information from the extension. As with any w
 
 | Permission | Why |
 |---|---|
-| `declarativeNetRequest`, `declarativeNetRequestFeedback` | Block requests to ad and tracker servers, and count blocked requests (counting works only for unpacked installs) |
+| `declarativeNetRequest` | Block requests to ad and tracker servers |
+| `webRequest` | Observe (never block, change or store) which requests failed because they were blocked, so the extension can count them. Request contents and addresses are not recorded. |
 | `storage` | Save your settings, counters and custom filters locally |
 | `scripting`, `webNavigation` | Apply element-hiding rules when a page loads, and start the element picker when you ask |
 | `tabs` | Show the current site in the popup and reload the tab after you change a site setting |
