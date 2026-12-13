@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>CoxAdBlocker</title><link rel="stylesheet" href="ui.css"></head>
+<body class="popup">
+<header class="row">
+  <div class="brand"><svg viewBox="0 0 128 128" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#065f46"/></linearGradient></defs><circle cx="64" cy="64" r="58" fill="url(#lg)"/><circle cx="64" cy="64" r="34" fill="none" stroke="#fff" stroke-width="12"/><line x1="40" y1="88" x2="88" y2="40" stroke="#fff" stroke-width="12" stroke-linecap="round"/></svg> CoxAdBlocker</div>
+  <label class="switch" title="Turn CoxAdBlocker on or off"><input type="checkbox" id="enabled"><span class="slider"></span></label>
+</header>
+<div class="card hero" id="hero">
+  <div class="num" id="tabCount">0</div>
+  <div class="lbl">blocked on this page</div>
+  <div class="tot"><b id="total">0</b> blocked in total</div>
+</div>
+<div class="card pad row">
+  <div><div class="site" id="site">—</div><div class="muted small" id="siteState"></div></div>
+  <label class="switch" title="Block ads on this site"><input type="checkbox" id="siteOn"><span class="slider"></span></label>
+</div>
+<div class="actions">
+  <button id="update">Update lists</button>
+  <button id="options">Settings</button>
+</div>
+<div class="status muted small" id="status"></div>
+<script src="common.js"></script><script src="popup.js"></script>
+</body></html>

@@ -1,0 +1,126 @@
+{
+ "manifest_version": 3,
+ "name": "CoxAdBlocker",
+ "version": "0.7.1",
+ "description": "CoxAdBlocker: blocks ads, trackers, YouTube ads, cookie pop-ups, newsletter/exit pop-ups and autoplay videos.",
+ "permissions": [
+  "declarativeNetRequest",
+  "declarativeNetRequestFeedback",
+  "storage",
+  "tabs",
+  "scripting",
+  "webNavigation",
+  "alarms"
+ ],
+ "host_permissions": [
+  "<all_urls>"
+ ],
+ "declarative_net_request": {
+  "rule_resources": [
+   {
+    "id": "ads",
+    "enabled": true,
+    "path": "rules.json"
+   },
+   {
+    "id": "easylist_core",
+    "enabled": true,
+    "path": "easylist_core.json"
+   },
+   {
+    "id": "easylist_more",
+    "enabled": false,
+    "path": "easylist_more.json"
+   },
+   {
+    "id": "easyprivacy",
+    "enabled": false,
+    "path": "easyprivacy.json"
+   },
+   {
+    "id": "cookies",
+    "enabled": true,
+    "path": "cookies.json"
+   },
+   {
+    "id": "annoy",
+    "enabled": true,
+    "path": "annoy.json"
+   }
+  ]
+ },
+ "background": {
+  "service_worker": "background.js"
+ },
+ "action": {
+  "default_popup": "popup.html",
+  "default_title": "CoxAdBlocker",
+  "default_icon": {
+   "16": "icons/icon16.png",
+   "32": "icons/icon32.png",
+   "48": "icons/icon48.png"
+  }
+ },
+ "icons": {
+  "16": "icons/icon16.png",
+  "32": "icons/icon32.png",
+  "48": "icons/icon48.png",
+  "128": "icons/icon128.png"
+ },
+ "options_ui": {
+  "page": "options.html",
+  "open_in_tab": true
+ },
+ "content_scripts": [
+  {
+   "matches": [
+    "*://www.youtube.com/*",
+    "*://m.youtube.com/*",
+    "*://music.youtube.com/*",
+    "*://www.youtube-nocookie.com/*"
+   ],
+   "js": [
+    "yt-main.js"
+   ],
+   "world": "MAIN",
+   "run_at": "document_start",
+   "all_frames": true
+  },
+  {
+   "matches": [
+    "*://www.youtube.com/*",
+    "*://m.youtube.com/*",
+    "*://music.youtube.com/*",
+    "*://www.youtube-nocookie.com/*"
+   ],
+   "js": [
+    "yt-bridge.js"
+   ],
+   "run_at": "document_start",
+   "all_frames": true
+  },
+  {
+   "matches": [
+    "http://*/*",
+    "https://*/*"
+   ],
+   "js": [
+    "distract-main.js"
+   ],
+   "world": "MAIN",
+   "run_at": "document_start",
+   "all_frames": true
+  },
+  {
+   "matches": [
+    "http://*/*",
+    "https://*/*"
+   ],
+   "js": [
+    "bridge.js"
+   ],
+   "run_at": "document_start",
+   "all_frames": true
+  }
+ ]
+}

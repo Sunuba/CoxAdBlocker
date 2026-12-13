@@ -1,0 +1,8 @@
+.inset-x-0[x-data="adblockBanner()"]{display:none!important}
+#steadyAdblockContainer{display:none!important}
+.adblock-whitelist-messaging__article-wrapper{display:none!important}
+.adblock-whitelist-messaging__wrapper{display:none!important}
+[class~="mailpoet_form_popup_overlay"]{display:none!important}
+#credential_picker_iframe{display:none!important}
+#kanews-modal-adblock{display:none!important}
+body div#notificationPopup.notificationPopupBlock{display:none!important}

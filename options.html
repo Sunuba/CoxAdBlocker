@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>CoxAdBlocker settings</title><link rel="stylesheet" href="ui.css"></head>
+<body class="options"><div class="wrap">
+<div class="top"><div class="brand"><svg viewBox="0 0 128 128" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#065f46"/></linearGradient></defs><circle cx="64" cy="64" r="58" fill="url(#lg)"/><circle cx="64" cy="64" r="34" fill="none" stroke="#fff" stroke-width="12"/><line x1="40" y1="88" x2="88" y2="40" stroke="#fff" stroke-width="12" stroke-linecap="round"/></svg> CoxAdBlocker</div><span class="muted small" id="version"></span></div>
+
+<div class="stats">
+  <div class="card stat"><div class="n" id="sTotal">0</div><div class="muted small">requests blocked in total</div></div>
+  <div class="card stat"><div class="n" id="sRules">–</div><div class="muted small">filter rules loaded</div></div>
+  <div class="card stat"><div class="n" id="sSites">0</div><div class="muted small">sites allowed</div></div>
+</div>
+
+<section class="card">
+  <h2>General</h2><p class="muted small">Master switch and statistics.</p>
+  <div class="setting row"><div><b>Enable blocking</b><div class="muted small">Blocks ads and trackers and hides leftover ad boxes.</div></div>
+    <label class="switch"><input type="checkbox" id="enabled"><span class="slider"></span></label></div>
+  <div class="setting row"><div><b>YouTube ad blocking</b><div class="muted small">Removes video, feed and banner ads on YouTube. Needs a page reload.</div><div class="muted small" id="ytInfo"></div></div>
+    <label class="switch"><input type="checkbox" id="youtube"><span class="slider"></span></label></div>
+  <div class="setting row"><div><b>Reset counter</b><div class="muted small">Sets the total blocked number back to zero.</div></div>
+    <button id="resetStats" class="danger">Reset</button></div>
+</section>
+
+<section class="card">
+  <h2>Distractions</h2><p class="muted small">Reload open pages after changing these.</p>
+  <div class="setting row"><div><b>Cookie consent pop-ups</b><div class="muted small">Hides cookie banners, clicks "reject" on common ones and restores scrolling.</div></div>
+    <label class="switch"><input type="checkbox" id="cookies"><span class="slider"></span></label></div>
+  <div class="setting row"><div><b>Newsletter and "don't leave" pop-ups</b><div class="muted small">Hides sign-up and discount take-overs and exit-intent pop-ups. Dialogs you open yourself are left alone.</div></div>
+    <label class="switch"><input type="checkbox" id="popups"><span class="slider"></span></label></div>
+  <div class="setting row"><div><b>Stop autoplaying videos</b><div class="muted small">Videos wait until you click on the page. Camera and call previews are not affected.</div></div>
+    <label class="switch"><input type="checkbox" id="autoplay"><span class="slider"></span></label></div>
+</section>
+
+<section class="card">
+  <h2>Filter lists</h2><p class="muted small">EasyList, EasyPrivacy and uBlock Origin's cookie and annoyance lists, plus the built-in domain list.</p>
+  <div class="setting row"><div><b>Update automatically</b><div class="muted small" id="listInfo"></div></div>
+    <label class="switch"><input type="checkbox" id="autoUpdate"><span class="slider"></span></label></div>
+  <div class="setting row"><div><b>Check every</b></div>
+    <select id="hours"><option value="6">6 hours</option><option value="12">12 hours</option><option value="24">24 hours</option><option value="72">3 days</option></select></div>
+  <div class="setting row"><div><b>Update now</b><div class="muted small" id="updInfo"></div></div>
+    <button id="updateNow" class="primary">Update lists</button></div>
+</section>
+
+<section class="card">
+  <h2>Allowed sites</h2><p class="muted small">Blocking is paused on these sites.</p>
+  <div class="row"><input type="text" id="newSite" placeholder="example.com" style="flex:1"><button id="addSite">Add</button></div>
+  <div class="chips" id="sites"></div>
+</section>
+
+<section class="card">
+  <h2>Custom filters</h2>
+  <p class="muted small">One per line. Use a plain domain (<code>ads.example.com</code>), Adblock syntax (<code>||tracker.example.net^</code>, <code>@@||ok.example.com^</code>) or hide elements (<code>example.com##.banner</code>). Lines starting with <code>!</code> are comments.</p>
+  <textarea id="custom" spellcheck="false" placeholder="! my filters&#10;ads.example.com&#10;example.com##.promo-box"></textarea>
+  <div class="row" style="margin-top:10px"><span class="muted small" id="customInfo"></span><button id="saveCustom" class="primary">Save filters</button></div>
+</section>
+</div><div class="toast" id="toast"></div>
+<script src="common.js"></script><script src="options.js"></script>
+</body></html>
