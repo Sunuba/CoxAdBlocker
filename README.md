@@ -23,7 +23,11 @@ A Manifest V3 Chrome extension that blocks ads, trackers and web distractions. I
 
 ## Install
 
-The extension is installed unpacked (it is not on the Chrome Web Store):
+The extension is installed unpacked (it is not on the Chrome Web Store).
+
+**Quick way:** download [`releases/CoxAdBlocker-0.8.0.zip`](releases/CoxAdBlocker-0.8.0.zip), unzip it, then follow steps 2-3 below and choose the unzipped `CoxAdBlocker` folder.
+
+**From source:**
 
 1. Download or clone this repository.
 2. Open `chrome://extensions` and turn on **Developer mode**.
