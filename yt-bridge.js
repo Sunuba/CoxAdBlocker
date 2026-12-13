@@ -1,4 +1,5 @@
 // Isolated-world bridge: tells the page-world YouTube script whether blocking is active.
+(() => {
 const root = document.documentElement;
 const sync = () => chrome.storage.local.get({ enabled: true, youtube: true, paused: [] }, s => {
   const off = !s.enabled || s.youtube === false || s.paused.includes(location.hostname);
@@ -15,3 +16,4 @@ const sendCfg = () => chrome.storage.local.get({ ytConfig: null }, ({ ytConfig }
 });
 sendCfg();
 chrome.storage.onChanged.addListener(c => { if (c.ytConfig) sendCfg(); });
+})();

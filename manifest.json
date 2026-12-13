@@ -1,7 +1,7 @@
 {
  "manifest_version": 3,
  "name": "CoxAdBlocker",
- "version": "0.8.2",
+ "version": "0.8.3",
  "description": "CoxAdBlocker: blocks ads, trackers, YouTube ads, cookie pop-ups, newsletter/exit pop-ups and autoplay videos.",
  "permissions": [
   "declarativeNetRequest",

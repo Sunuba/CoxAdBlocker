@@ -25,7 +25,7 @@ A Manifest V3 Chrome extension that blocks ads, trackers and web distractions. I
 
 The extension is installed unpacked (it is not on the Chrome Web Store).
 
-**Quick way:** download [`releases/CoxAdBlocker-0.8.2.zip`](releases/CoxAdBlocker-0.8.2.zip), unzip it, then follow steps 2-3 below and choose the unzipped `CoxAdBlocker` folder.
+**Quick way:** download [`releases/CoxAdBlocker-0.8.3.zip`](releases/CoxAdBlocker-0.8.3.zip), unzip it, then follow steps 2-3 below and choose the unzipped `CoxAdBlocker` folder.
 
 **From source:**
 
@@ -126,6 +126,10 @@ See the full [Privacy Policy](PRIVACY.md). In short: CoxAdBlocker has no server 
 - Only Chrome (and Chromium-based browsers with Manifest V3 support) is supported.
 
 ## Release notes
+
+### 0.8.3
+
+- Fixed an "Uncaught SyntaxError: Identifier 'root' has already been declared" error in `bridge.js`. Two helper scripts used the same variable name and clashed on pages where both run (YouTube and other Google pages). The clash stopped the Distractions settings from reaching those pages. Both scripts are now isolated from each other.
 
 ### 0.8.2
 

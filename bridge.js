@@ -1,4 +1,5 @@
 // Isolated-world bridge: publishes the Distractions settings to the page-world script as data attributes.
+(() => {
 const root = document.documentElement;
 let topHost = location.hostname;
 try { const ao = location.ancestorOrigins; if (ao && ao.length) topHost = new URL(ao[ao.length - 1]).hostname; } catch (e) {}
@@ -9,3 +10,4 @@ const sync = () => chrome.storage.local.get({ enabled: true, paused: [], cookies
 });
 sync();
 chrome.storage.onChanged.addListener(sync);
+})();
