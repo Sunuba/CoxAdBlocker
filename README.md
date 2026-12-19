@@ -25,7 +25,7 @@ A Manifest V3 Chrome extension that blocks ads, trackers and web distractions. I
 
 The extension is installed unpacked (it is not on the Chrome Web Store).
 
-**Quick way:** download [`releases/CoxAdBlocker-0.8.4.zip`](releases/CoxAdBlocker-0.8.4.zip), unzip it, then follow steps 2-3 below and choose the unzipped `CoxAdBlocker` folder.
+**Quick way:** download [`releases/CoxAdBlocker-0.8.5.zip`](releases/CoxAdBlocker-0.8.5.zip), unzip it, then follow steps 2-3 below and choose the unzipped `CoxAdBlocker` folder.
 
 **From source:**
 
@@ -122,10 +122,16 @@ See the full [Privacy Policy](PRIVACY.md). In short: CoxAdBlocker has no server 
 - **Pop-up detection is heuristic.** It looks at large fixed or absolute elements whose text mentions subscribing, newsletters and similar. It can miss unusual pop-ups or hide a rare legitimate one; use per-site pause if a page misbehaves.
 - **Cookie rejection** covers the common consent tools only. Other banners are hidden by the lists but not "rejected".
 - **Element picker:** works on normal web pages only (not `chrome://` pages or the Chrome Web Store). Rules apply to the whole site, not one page. On sites with randomly generated class names a saved selector can stop matching after a site update; pick the element again.
+- **Web apps are skipped:** the distraction features (cookie, pop-up and autoplay handling) do not run on Outlook, Teams, Gmail, Google Docs, Drive, Calendar, Meet and Office pages. Ad and tracker blocking still applies there.
 - Pages that rely on blocked trackers can break; pause the site from the popup.
 - Only Chrome (and Chromium-based browsers with Manifest V3 support) is supported.
 
 ## Release notes
+
+### 0.8.5
+
+- **Web apps are left alone.** The cookie, pop-up and autoplay scripts now do nothing on Outlook, Teams, Gmail, Google Docs, Drive, Calendar, Meet and Office pages. These apps have their own dialogs and event handling, and a script error thrown through the extension's code was listed on the extension's Errors page for Outlook.
+- The exit-intent handling now passes every other event listener to the browser untouched (same arguments, same errors), through a Proxy so the function still looks native. Only mouse-leave listeners on the document, window or body are changed.
 
 ### 0.8.4
 

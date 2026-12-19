@@ -4,6 +4,8 @@
 (() => {
   if (window.__coxDx) return;
   window.__coxDx = true;
+  // Web apps (mail, office, video calls) have their own dialogs and event handling; leave them untouched.
+  if (/^(outlook\.(cloud\.microsoft|office\.com|office365\.com|live\.com)|teams\.(microsoft|live)\.com|www\.office\.com|mail\.google\.com|docs\.google\.com|drive\.google\.com|calendar\.google\.com|meet\.google\.com)$/.test(location.hostname)) return;
   const root = document.documentElement;
   const on = k => root.dataset[k] !== 'off';
   const ua = navigator.userActivation;
@@ -42,28 +44,43 @@
   }).observe(root, { attributes: true, attributeFilter: ['data-cox-autoplay'] });
 
   // ---------- exit-intent ----------
+  // Only listeners on document/window/body for mouseleave/mouseout/pointerleave are wrapped. Everything else is
+  // passed to the browser untouched (same arguments, same errors), through a Proxy so the function still looks native.
   const wrapped = new WeakMap();
-  const addL = EventTarget.prototype.addEventListener, remL = EventTarget.prototype.removeEventListener;
   const EXIT = /^(mouseleave|mouseout|pointerleave)$/;
-  EventTarget.prototype.addEventListener = function (type, fn, opts) {
-    if (typeof fn === 'function' && EXIT.test(type) &&
-        (this === document || this === window || this === document.documentElement || this === document.body)) {
-      let w = wrapped.get(fn);
-      if (!w) {
-        w = function (ev) {
-          // pointer leaving through the top edge of the window = "exit intent"
-          if (on('coxPopups') && ev.clientY <= 0 && !ev.relatedTarget) return;
-          return fn.apply(this, arguments);
-        };
-        wrapped.set(fn, w);
-      }
-      return addL.call(this, type, w, opts);
+  const isRoot = t => t === document || t === window || t === document.documentElement || t === document.body;
+  const wrapExit = fn => {
+    let w = wrapped.get(fn);
+    if (!w) {
+      w = function (ev) {
+        // pointer leaving through the top edge of the window = "exit intent"
+        if (on('coxPopups') && ev.clientY <= 0 && !ev.relatedTarget) return;
+        return fn.apply(this, arguments);
+      };
+      wrapped.set(fn, w);
     }
-    return addL.call(this, type, fn, opts);
+    return w;
   };
-  EventTarget.prototype.removeEventListener = function (type, fn, opts) {
-    return remL.call(this, type, (typeof fn === 'function' && wrapped.get(fn)) || fn, opts);
-  };
+  EventTarget.prototype.addEventListener = new Proxy(EventTarget.prototype.addEventListener, {
+    apply(target, thisArg, args) {
+      let a = args;
+      try {
+        if (typeof args[0] === 'string' && typeof args[1] === 'function' && EXIT.test(args[0]) && isRoot(thisArg)) {
+          a = [args[0], wrapExit(args[1]), ...args.slice(2)];
+        }
+      } catch (e) { a = args; }
+      return Reflect.apply(target, thisArg, a);
+    }
+  });
+  EventTarget.prototype.removeEventListener = new Proxy(EventTarget.prototype.removeEventListener, {
+    apply(target, thisArg, args) {
+      let a = args;
+      try {
+        if (typeof args[1] === 'function' && wrapped.has(args[1])) a = [args[0], wrapped.get(args[1]), ...args.slice(2)];
+      } catch (e) { a = args; }
+      return Reflect.apply(target, thisArg, a);
+    }
+  });
 
   // ---------- cookie banners ----------
   const REJECT_BTN = [
