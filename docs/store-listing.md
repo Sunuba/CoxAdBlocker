@@ -24,6 +24,7 @@ WHAT IT BLOCKS
 • Cookie pop-ups: hides cookie consent banners, clicks "Reject" on common consent tools, and gives scrolling back.
 • Newsletter and "don't leave" pop-ups: hides sign-up and discount take-overs and exit-intent pop-ups. Dialogs you open yourself are left alone.
 • Autoplay videos: videos wait until you click on the page.
+• Twitch: hides ad banners and overlays around the player. An experimental option, off by default, tries to play a clean copy of the stream during ad breaks and may not always work.
 
 BLOCK ANY ELEMENT YOURSELF
 Click "Block an element on this page", click the thing you want gone, press Preview to check it, then Block. Your rule is saved for that site and can be edited or deleted in Settings.

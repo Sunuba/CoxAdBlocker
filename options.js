@@ -2,13 +2,13 @@ const $ = id => document.getElementById(id);
 const toast = t => { const el = $('toast'); el.textContent = t; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2200); };
 
 async function load() {
-  const s = await chrome.storage.local.get({ enabled: true, youtube: true, cookies: true, popups: true, autoplay: true, paused: [], autoUpdate: true, updateHours: 12, customFilters: '', totalBlocked: 0, lastUpdate: 0, lastError: '', listVersions: {}, updateStats: null });
+  const s = await chrome.storage.local.get({ enabled: true, youtube: true, cookies: true, popups: true, autoplay: true, twitchHide: true, twitchSwap: false, paused: [], autoUpdate: true, updateHours: 12, customFilters: '', totalBlocked: 0, lastUpdate: 0, lastError: '', listVersions: {}, updateStats: null });
   $('version').textContent = 'v' + chrome.runtime.getManifest().version;
   $('sTotal').textContent = fmtNum(s.totalBlocked);
   $('sSites').textContent = s.paused.length;
   $('enabled').checked = s.enabled;
   $('youtube').checked = s.youtube;
-  for (const k of ['cookies', 'popups', 'autoplay']) $(k).checked = s[k];
+  for (const k of ['cookies', 'popups', 'autoplay', 'twitchHide', 'twitchSwap']) $(k).checked = s[k];
   $('autoUpdate').checked = s.autoUpdate;
   const yc = (await chrome.storage.local.get({ ytConfig: null, ytChecked: 0 }));
   $('ytInfo').textContent = yc.ytConfig ? yc.ytConfig.prune.length + ' filter paths and ' + yc.ytConfig.selectors.length + ' selectors from uBlock Origin' + (yc.ytChecked ? ', checked ' + fmtTime(yc.ytChecked) : ', bundled snapshot') : 'No YouTube rules loaded.';
@@ -36,6 +36,7 @@ async function load() {
 $('enabled').onchange = async e => { await sendMsg({ type: 'set-enabled', value: e.target.checked }); toast(e.target.checked ? 'Blocking enabled' : 'Blocking disabled'); load(); };
 $('youtube').onchange = async e => { await chrome.storage.local.set({ youtube: e.target.checked }); toast('YouTube blocking ' + (e.target.checked ? 'on' : 'off') + ' — reload YouTube tabs'); };
 for (const k of ['cookies', 'popups', 'autoplay']) $(k).onchange = async e => { await sendMsg({ type: 'set-setting', key: k, value: e.target.checked }); toast('Saved — reload open pages'); };
+for (const k of ['twitchHide', 'twitchSwap']) $(k).onchange = async e => { await chrome.storage.local.set({ [k]: e.target.checked }); toast('Saved — reload Twitch tabs'); };
 $('resetStats').onclick = async () => { await sendMsg({ type: 'reset-stats' }); toast('Counter reset'); load(); };
 $('autoUpdate').onchange = async e => { await chrome.storage.local.set({ autoUpdate: e.target.checked }); await sendMsg({ type: 'reschedule' }); load(); };
 $('hours').onchange = async e => { await chrome.storage.local.set({ updateHours: +e.target.value }); await sendMsg({ type: 'reschedule' }); toast('Saved'); };

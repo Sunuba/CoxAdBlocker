@@ -15,6 +15,7 @@ A Manifest V3 Chrome extension that blocks ads, trackers and web distractions. I
 | **Cookie pop-ups** | Hides cookie banners (uBlock Origin cookie list), clicks "Reject" on common consent tools (OneTrust, Cookiebot, Didomi and others) and restores page scrolling. |
 | **Newsletter and "don't leave" pop-ups** | Hides large take-over dialogs that ask you to subscribe, sign up or "wait before you go", with their dimmed backdrop. Ignores exit-intent triggers (the pointer leaving through the top of the window). Dialogs you open yourself and login dialogs are left alone. |
 | **Autoplay** | Videos wait until you click on the page. Camera and call previews are not affected. |
+| **Twitch** | Hides ad banners and overlays around the player. An experimental, off-by-default switch also swaps ad-carrying live streams for a clean copy of the same stream when one is available. |
 | **Block element** | Pick any element on a page with the mouse, preview it, and block it for good. Saved as a custom filter you can edit or delete. |
 | **Block counter** | The toolbar icon shows how many requests were blocked on the current page; the popup and settings page show the lifetime total. |
 | **Per-site pause** | Switch blocking off for a site from the popup or the settings page. |
@@ -25,7 +26,7 @@ A Manifest V3 Chrome extension that blocks ads, trackers and web distractions. I
 
 The extension is installed unpacked (it is not on the Chrome Web Store).
 
-**Quick way:** download [`releases/CoxAdBlocker-0.8.5.zip`](releases/CoxAdBlocker-0.8.5.zip), unzip it, then follow steps 2-3 below and choose the unzipped `CoxAdBlocker` folder.
+**Quick way:** download [`releases/CoxAdBlocker-0.9.0.zip`](releases/CoxAdBlocker-0.9.0.zip), unzip it, then follow steps 2-3 below and choose the unzipped `CoxAdBlocker` folder.
 
 **From source:**
 
@@ -52,6 +53,7 @@ The extension is installed unpacked (it is not on the Chrome Web Store).
 | Overview | Total blocked, number of filter rules loaded, number of allowed sites |
 | General | Master switch, YouTube ad blocking switch, reset the counter |
 | Distractions | Cookie pop-ups, newsletter and "don't leave" pop-ups, autoplay (reload open pages after changing) |
+| Twitch | Hide ad boxes (on), swap ad streams (experimental, off) |
 | Filter lists | Automatic updates on/off, update interval, update now, list versions and last update time |
 | Allowed sites | Add or remove sites where blocking is paused |
 | Custom filters | One rule per line, see below |
@@ -97,6 +99,8 @@ Chrome guarantees 30,000 static rules per extension. `ads`, `easylist_core`, `co
 
 **Element picker.** `picker.js` is injected on demand from the popup (via `chrome.scripting.executeScript`). It draws its UI in a shadow DOM so page styles cannot affect it, and sends the chosen selector to the service worker, which appends `host##selector` to the custom filters and re-applies them.
 
+**Twitch.** `twitch-main.js` runs in the page's own JS world on twitch.tv. It hides ad boxes with CSS. With the experimental switch on it wraps `fetch` in the page and in Twitch's player web worker. When a live stream's media playlist contains ad markers, it requests the same channel through other player types (`embed`, `site`, `autoplay`, `picture-by-picture`) and returns the first playlist at the same quality without ads; if none is clean, the original is returned. Twitch changes its ad delivery often, so this is best effort.
+
 **Distractions.** `distract-main.js` (page world) handles autoplay, exit-intent events, cookie-banner rejection and the pop-up heuristic. `bridge.js` (isolated world) passes your settings to it as attributes on `<html>`.
 
 ## Permissions
@@ -121,12 +125,17 @@ See the full [Privacy Policy](PRIVACY.md). In short: CoxAdBlocker has no server 
 - **Autoplay blocking** counts a page as "clicked" after any click or key press on it, so a video that starts after your first click is allowed. In some automated browsers every page counts as already clicked and nothing is blocked.
 - **Pop-up detection is heuristic.** It looks at large fixed or absolute elements whose text mentions subscribing, newsletters and similar. It can miss unusual pop-ups or hide a rare legitimate one; use per-site pause if a page misbehaves.
 - **Cookie rejection** covers the common consent tools only. Other banners are hidden by the lists but not "rejected".
+- **Twitch:** ad-box hiding is best effort (selectors may miss some). The stream swap is experimental and can fail, briefly drop video quality or show a black frame, because Twitch inserts ads on its own servers and changes how often. Blocking ads on Twitch goes against its terms of service.
 - **Element picker:** works on normal web pages only (not `chrome://` pages or the Chrome Web Store). Rules apply to the whole site, not one page. On sites with randomly generated class names a saved selector can stop matching after a site update; pick the element again.
 - **Web apps are skipped:** the distraction features (cookie, pop-up and autoplay handling) do not run on Outlook, Teams, Gmail, Google Docs, Drive, Calendar, Meet and Office pages. Ad and tracker blocking still applies there.
 - Pages that rely on blocked trackers can break; pause the site from the popup.
 - Only Chrome (and Chromium-based browsers with Manifest V3 support) is supported.
 
 ## Release notes
+
+### 0.9.0
+
+- **Twitch ad handling.** New Twitch section in Settings with two switches. *Hide Twitch ad boxes* (on by default) hides banners and overlays around the player. *Swap ad streams* (experimental, off by default) plays a clean copy of the same live stream when Twitch inserts an ad, if one is available. It was verified against mock playlists only, not on live Twitch, and may fail or change at any time.
 
 ### 0.8.5
 
@@ -183,6 +192,7 @@ To update from an earlier version, replace the old folder with the new one and c
 | `yt-main.js`, `yt-bridge.js` | YouTube ad handling (page world / isolated world) |
 | `distract-main.js`, `bridge.js` | Cookie, pop-up and autoplay handling |
 | `picker.js` | Element picker injected from the popup |
+| `twitch-main.js` | Twitch ad handling |
 | `popup.*`, `options.*`, `ui.css`, `common.js` | User interface |
 | `rules.json`, `easylist_core.json`, `easylist_more.json`, `easyprivacy.json`, `cookies.json`, `annoy.json` | Bundled network rulesets |
 | `generic.css`, `cookies.css`, `annoy.css`, `cosmetic-domains.json`, `cookies-domains.json`, `annoy-domains.json` | Bundled element-hiding rules |

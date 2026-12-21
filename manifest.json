@@ -1,8 +1,8 @@
 {
  "manifest_version": 3,
  "name": "CoxAdBlocker",
- "version": "0.8.5",
- "description": "CoxAdBlocker: blocks ads, trackers, YouTube ads, cookie pop-ups, newsletter/exit pop-ups and autoplay videos.",
+ "version": "0.9.0",
+ "description": "CoxAdBlocker: blocks ads, trackers, YouTube and Twitch ads, cookie pop-ups, newsletter/exit pop-ups and autoplay videos.",
  "permissions": [
   "declarativeNetRequest",
   "storage",
@@ -119,6 +119,19 @@
    "js": [
     "bridge.js"
    ],
+   "run_at": "document_start",
+   "all_frames": true
+  },
+  {
+   "matches": [
+    "https://www.twitch.tv/*",
+    "https://m.twitch.tv/*",
+    "https://player.twitch.tv/*"
+   ],
+   "js": [
+    "twitch-main.js"
+   ],
+   "world": "MAIN",
    "run_at": "document_start",
    "all_frames": true
   }

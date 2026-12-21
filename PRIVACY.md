@@ -37,6 +37,8 @@ To keep its filter lists current, the extension downloads public text files from
 - `easylist.to` (EasyList and EasyPrivacy)
 - `raw.githubusercontent.com` (uBlock Origin's public filter lists)
 
+If you turn on the experimental Twitch option "Swap ad streams", the extension's script in the Twitch page also asks Twitch's own servers (`gql.twitch.tv` and `usher.ttvnw.net`) for an alternate copy of the stream you are watching. These are the same servers Twitch's player already talks to, the requests are made from the Twitch page itself, and they contain only the channel name you are watching. The option is off by default.
+
 These requests contain no personal information from the extension. As with any website request, those servers can see your IP address and the time of the request, and they are operated by third parties under their own policies. You can turn automatic updates off in Settings; the extension keeps working with the lists bundled in it. Only filter data is downloaded, never executable code.
 
 ## Permissions and why they are needed
