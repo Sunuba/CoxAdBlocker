@@ -11,4 +11,12 @@ const sync = () => chrome.storage.local.get({ enabled: true, paused: [], cookies
 });
 sync();
 chrome.storage.onChanged.addListener(sync);
+  // Twitch ad-break results from the page script are added to the counters shown in Settings.
+  document.addEventListener('cox-twitch-stat', e => {
+    const kind = e.detail === 'swapped' ? 'swapped' : 'missed';
+    chrome.storage.local.get({ twitchStats: { swapped: 0, missed: 0 } }, ({ twitchStats }) => {
+      twitchStats[kind] = (twitchStats[kind] || 0) + 1;
+      chrome.storage.local.set({ twitchStats });
+    });
+  });
 })();

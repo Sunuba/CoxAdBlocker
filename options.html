@@ -35,6 +35,8 @@
     <label class="switch"><input type="checkbox" id="twitchHide"><span class="slider"></span></label></div>
   <div class="setting row"><div><b>Swap ad streams (experimental)</b><div class="muted small">When Twitch inserts an ad into a live stream, plays the same stream from another player type that usually has none. Twitch changes this often, so it can fail or briefly drop the video quality. Off by default.</div></div>
     <label class="switch"><input type="checkbox" id="twitchSwap"><span class="slider"></span></label></div>
+  <div class="setting row"><div><b>Ad breaks handled</b><div class="muted small" id="twStats">Swapped: 0 · Not removed: 0</div><div class="muted small">"Swapped" means a clean copy of the stream played during the break. "Not removed" means none was available, so the ad was muted instead.</div></div>
+    <button id="twReset" class="danger">Reset</button></div>
 </section>
 
 <section class="card">

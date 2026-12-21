@@ -21,6 +21,10 @@
     const backups = new Map();      // channel|type -> { time, list }
     const goodType = new Map();     // channel -> player type that worked last
     let lastChannel = '';
+    // ad-break tracking: reported over a BroadcastChannel (works in the page and in the player worker)
+    let inAd = false, replaced = false, bc = null;
+    try { bc = new BroadcastChannel('cox-twitch'); } catch (e) { bc = null; }
+    const report = (type, outcome) => { try { if (bc) bc.postMessage({ cox: 1, type, outcome }); } catch (e) { /* ignore */ } };
 
     function parseMaster(text) {
       const names = {}, out = [];
@@ -93,9 +97,18 @@
           return res;
         }
         const text = await res.clone().text();
-        if (!AD_RE.test(text)) return res;
+        if (!AD_RE.test(text)) {
+          if (inAd) { inAd = false; report('end', replaced ? 'swapped' : 'missed'); }
+          return res;
+        }
+        const isNew = !inAd;
+        if (isNew) { inAd = true; replaced = false; }
         const clean = await findClean(url);
-        if (clean) return new Response(clean, { status: 200, headers: { 'Content-Type': 'application/vnd.apple.mpegurl' } });
+        if (clean) {
+          if (!replaced) { replaced = true; report('swapped'); }
+          return new Response(clean, { status: 200, headers: { 'Content-Type': 'application/vnd.apple.mpegurl' } });
+        }
+        if (isNew) report('open');   // no clean stream: the page mutes the ad until it ends
       } catch (e) { /* fall through: play the original */ }
       return res;
     };
@@ -107,6 +120,23 @@
 
   // ----- stream swap (experimental, off by default) -----
   installHook(window, swapOn);
+  // Ad-break events from the hook: mute an ad we could not swap, restore afterwards, and count outcomes.
+  const mutedByUs = new Set();
+  const muteAd = () => document.querySelectorAll('video').forEach(v => { if (!v.muted) { v.muted = true; mutedByUs.add(v); } });
+  const unmute = () => { for (const v of mutedByUs) { try { v.muted = false; } catch (e) { /* ignore */ } } mutedByUs.clear(); };
+  try {
+    const bc = new BroadcastChannel('cox-twitch');
+    bc.onmessage = e => {
+      const m = e.data;
+      if (!m || !m.cox) return;
+      if (m.type === 'open') muteAd();
+      else if (m.type === 'swapped') unmute();
+      else if (m.type === 'end') {
+        unmute();
+        document.dispatchEvent(new CustomEvent('cox-twitch-stat', { detail: m.outcome === 'swapped' ? 'swapped' : 'missed' }));
+      }
+    };
+  } catch (e) { /* BroadcastChannel unavailable */ }
   const OrigWorker = window.Worker;
   const HOOK_SRC = '(' + installHook.toString() + ')(self, function () { return true; });\n';
   window.Worker = class extends OrigWorker {

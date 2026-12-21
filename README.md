@@ -26,7 +26,7 @@ A Manifest V3 Chrome extension that blocks ads, trackers and web distractions. I
 
 The extension is installed unpacked (it is not on the Chrome Web Store).
 
-**Quick way:** download [`releases/CoxAdBlocker-0.9.0.zip`](releases/CoxAdBlocker-0.9.0.zip), unzip it, then follow steps 2-3 below and choose the unzipped `CoxAdBlocker` folder.
+**Quick way:** download [`releases/CoxAdBlocker-0.9.1.zip`](releases/CoxAdBlocker-0.9.1.zip), unzip it, then follow steps 2-3 below and choose the unzipped `CoxAdBlocker` folder.
 
 **From source:**
 
@@ -53,7 +53,7 @@ The extension is installed unpacked (it is not on the Chrome Web Store).
 | Overview | Total blocked, number of filter rules loaded, number of allowed sites |
 | General | Master switch, YouTube ad blocking switch, reset the counter |
 | Distractions | Cookie pop-ups, newsletter and "don't leave" pop-ups, autoplay (reload open pages after changing) |
-| Twitch | Hide ad boxes (on), swap ad streams (experimental, off) |
+| Twitch | Hide ad boxes (on), swap ad streams (experimental, off), counters for ad breaks swapped or not removed |
 | Filter lists | Automatic updates on/off, update interval, update now, list versions and last update time |
 | Allowed sites | Add or remove sites where blocking is paused |
 | Custom filters | One rule per line, see below |
@@ -99,7 +99,7 @@ Chrome guarantees 30,000 static rules per extension. `ads`, `easylist_core`, `co
 
 **Element picker.** `picker.js` is injected on demand from the popup (via `chrome.scripting.executeScript`). It draws its UI in a shadow DOM so page styles cannot affect it, and sends the chosen selector to the service worker, which appends `host##selector` to the custom filters and re-applies them.
 
-**Twitch.** `twitch-main.js` runs in the page's own JS world on twitch.tv. It hides ad boxes with CSS. With the experimental switch on it wraps `fetch` in the page and in Twitch's player web worker. When a live stream's media playlist contains ad markers, it requests the same channel through other player types (`embed`, `site`, `autoplay`, `picture-by-picture`) and returns the first playlist at the same quality without ads; if none is clean, the original is returned. Twitch changes its ad delivery often, so this is best effort.
+**Twitch.** `twitch-main.js` runs in the page's own JS world on twitch.tv. It hides ad boxes with CSS. With the experimental switch on it wraps `fetch` in the page and in Twitch's player web worker. When a live stream's media playlist contains ad markers, it requests the same channel through other player types (`embed`, `site`, `autoplay`, `picture-by-picture`) and returns the first playlist at the same quality without ads; if none is clean, the original is returned and the video is muted until the ad break ends. Break outcomes are reported from the player worker to the page over a `BroadcastChannel` and counted in Settings. Twitch changes its ad delivery often, so this is best effort.
 
 **Distractions.** `distract-main.js` (page world) handles autoplay, exit-intent events, cookie-banner rejection and the pop-up heuristic. `bridge.js` (isolated world) passes your settings to it as attributes on `<html>`.
 
@@ -132,6 +132,12 @@ See the full [Privacy Policy](PRIVACY.md). In short: CoxAdBlocker has no server 
 - Only Chrome (and Chromium-based browsers with Manifest V3 support) is supported.
 
 ## Release notes
+
+### 0.9.1
+
+- **Twitch ad-break counters.** Settings → Twitch now shows how many ad breaks were swapped for a clean stream and how many could not be removed, with a Reset button. This is how to tell whether the experimental swap works on today's Twitch.
+- **Mute fallback.** If no clean stream is available during an ad break, the video is muted until the break ends (or a clean stream is found), then restored. Only what the extension muted itself is unmuted.
+- Verified against mock playlists only, not on live Twitch.
 
 ### 0.9.0
 
